@@ -13,7 +13,7 @@ flowchart TD
     subgraph Data Pipeline
         RAW[Raw Job Postings CSV<br/>33,246 postings] --> CLEAN[Cleaning & Normalization<br/>HTML strip, Unicode NFKC, Dedup]
         CLEAN --> EXP[Experience Extraction<br/>Min/Max Range Parser]
-        CLEAN --> SKILLS[Skill Extraction<br/>375+ Curated Taxonomy]
+        CLEAN --> SKILLS[Skill Extraction<br/>375 Curated Taxonomy]
         EXP & SKILLS --> PROC[Partitioned Parquet<br/>data/processed/ - 32,563 clean docs]
         PROC --> SAMPLE[Stratified Sample<br/>data/sample/ - 3,500 docs, 7.33 MB]
     end
@@ -77,7 +77,7 @@ flowchart TD
 ### 1. Data Cleaning and Skill Taxonomy
 - **HTML Stripping & Normalization:** Strips HTML formatting while preserving block boundaries, applies Unicode NFKC normalization, standardizes job titles, removes recruitment noise tags, and expands abbreviations.
 - **Experience Parsing:** Extracts experience bounds (`min_experience`, `max_experience`) using regex patterns for ranges (`3-5 years`), minimums (`5+ years`), and maximums (`up to 2 years`). Postings without explicit experience in the body fallback to title seniority signals.
-- **Curated Skill Taxonomy:** Contains **375+ canonical skills** across 13 domains in [src/joblens/skills/taxonomy.yaml](src/joblens/skills/taxonomy.yaml). Extraction leverages a C-level substring pre-filter before executing boundary-safe regex patterns, processing 33k+ descriptions in under 2 minutes.
+- **Curated Skill Taxonomy:** Contains **375 canonical skills** across 13 domains in [src/joblens/skills/taxonomy.yaml](src/joblens/skills/taxonomy.yaml). Extraction leverages a C-level substring pre-filter before executing boundary-safe regex patterns.
 
 ### 2. Information Retrieval Engine
 - **Tokenizer (`src/joblens/ir/tokenizer.py`):** English stopword removal, case folding, and NLTK Porter Stemmer accelerated by an LRU memoization cache. Curated taxonomy skills and punctuation-laden tokens (`c++`, `c#`, `.net`, `node.js`, `ci/cd`, `pandas`, `kubernetes`, `aws`) bypass stemming entirely.
